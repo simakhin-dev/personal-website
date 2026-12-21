@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/simakhin-dev/personal-website/internal/config"
+	"github.com/simakhin-dev/personal-website/internal/db/generated"
 )
 
 type Server struct {
@@ -15,12 +16,12 @@ type Server struct {
 	server *http.Server
 }
 
-func New(cfg *config.Config) *Server {
+func New(cfg *config.Config, queries *generated.Queries) *Server {
 	return &Server{
 		cfg: cfg,
 		server: &http.Server{
 			Addr:         ":" + cfg.HTTP.Port,
-			Handler:      setupRoutes(),
+			Handler:      setupRoutes(queries),
 			ReadTimeout:  10 * time.Second,
 			WriteTimeout: 10 * time.Second,
 			IdleTimeout:  60 * time.Second,

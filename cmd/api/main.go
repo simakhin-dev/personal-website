@@ -10,6 +10,7 @@ import (
 
 	"github.com/simakhin-dev/personal-website/internal/config"
 	"github.com/simakhin-dev/personal-website/internal/db"
+	"github.com/simakhin-dev/personal-website/internal/db/generated"
 	"github.com/simakhin-dev/personal-website/internal/logger"
 	"github.com/simakhin-dev/personal-website/internal/server"
 )
@@ -35,6 +36,7 @@ func main() {
 		return
 	}
 	defer pgPool.Close()
+	queries := generated.New(pgPool)
 	slog.Info("connected to postgres successfully!")
 
 	slog.Debug("running...", slog.Any("env", cfg.Env))
@@ -42,7 +44,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	s := server.New(cfg)
+	s := server.New(cfg, queries)
 	if err := s.Start(ctx); err != nil {
 		slog.Error("an error occurred when starting server", slog.Any("error", err))
 		return

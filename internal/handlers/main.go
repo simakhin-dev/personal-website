@@ -17,10 +17,5 @@ func (h *MainHandler) RegisterRoutes(mux *http.ServeMux) {
 }
 
 func (h *MainHandler) healthCheck(w http.ResponseWriter, r *http.Request) {
-	response.JSON(w, http.StatusOK, response.Response{
-		Message: "Server is healthy!",
-		Data: response.Data{
-			"status": "ok",
-		},
-	})
+	response.Success(w, http.StatusOK, "server is healthy!")
 }
