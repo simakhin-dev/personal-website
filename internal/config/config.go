@@ -18,8 +18,9 @@ const (
 )
 
 type Config struct {
-	Env  EnvMode
-	HTTP HTTPConfig
+	Env      EnvMode
+	HTTP     HTTPConfig
+	Postgres PostgresConfig
 }
 
 func (cfg *Config) IsDevelopment() bool {
@@ -29,6 +30,27 @@ func (cfg *Config) IsDevelopment() bool {
 type HTTPConfig struct {
 	Port            string
 	ShutdownTimeout time.Duration
+}
+
+type PostgresConfig struct {
+	Host     string
+	Port     string
+	User     string
+	Password string
+	Database string
+	SSLMode  string
+}
+
+func (c *PostgresConfig) DSN() string {
+	return fmt.Sprintf(
+		"postgres://%s:%s@%s:%s/%s?sslmode=%s",
+		c.User,
+		c.Password,
+		c.Host,
+		c.Port,
+		c.Database,
+		c.SSLMode,
+	)
 }
 
 func Load() (*Config, error) {
@@ -45,7 +67,14 @@ func Load() (*Config, error) {
 		HTTP: HTTPConfig{
 			Port: getEnv("HTTP_PORT", "8080"),
 		},
-	}
+		Postgres: PostgresConfig{
+			Host:     getEnv("POSTGRES_HOST", "localhost"),
+			Port:     getEnv("POSTGRES_PORT", "5432"),
+			User:     getEnv("POSTGRES_USER", "simakhin"),
+			Password: getEnv("POSTGRES_PASSWORD", ""),
+			Database: getEnv("POSTGRES_DB", "personal_website"),
+			SSLMode:  getEnv("POSTGRES_SSLMODE", "disable"),
+		}}
 
 	if _, err := strconv.Atoi(cfg.HTTP.Port); err != nil {
 		return nil, fmt.Errorf("invalid HTTP_PORT: must be number but now is %q", cfg.HTTP.Port)
@@ -56,6 +85,10 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("invalid HTTP_SHUTDOWN_TIMEOUT: %w", err)
 	}
 	cfg.HTTP.ShutdownTimeout = d
+
+	if cfg.Postgres.Password == "" {
+		return nil, fmt.Errorf("missing POSTGRES_PASSWORD or config is incorrect")
+	}
 
 	return cfg, nil
 }

@@ -41,6 +41,9 @@ dlogs:
 	docker compose logs -f
 
 # migrations
+sqlc:
+	sqlc generate
+	
 migrate:
 	goose -dir $(MIGRATIONS_DIR) create $(name) sql
 
