@@ -3,6 +3,8 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/simakhin-dev/personal-website/internal/config"
+	"github.com/simakhin-dev/personal-website/internal/middleware"
 	"github.com/simakhin-dev/personal-website/internal/service"
 	"github.com/simakhin-dev/personal-website/pkg/httpx"
 	"github.com/simakhin-dev/personal-website/pkg/response"
@@ -30,14 +32,17 @@ func NewProjectHandler(svc *service.ProjectService) *ProjectHandler {
 	}
 }
 
-func (h *ProjectHandler) RegisterRoutes(mux *http.ServeMux) {
+func (h *ProjectHandler) RegisterRoutes(mux *http.ServeMux, adminCfg config.AdminConfig) {
 	mux.Handle(
 		"POST /projects",
-		httpx.JSONBody[createProjectReq](h.create),
+		middleware.Auth(httpx.JSONBody[createProjectReq](h.create), adminCfg),
 	)
 	mux.HandleFunc("GET /projects", h.getAll)
 	mux.HandleFunc("GET /projects/{id}", h.getByID)
-	mux.HandleFunc("DELETE /projects/{id}", h.deleteByID)
+	mux.Handle(
+		"DELETE /projects/{id}",
+		middleware.Auth(http.HandlerFunc(h.deleteByID), adminCfg),
+	)
 }
 
 func (h *ProjectHandler) create(w http.ResponseWriter, r *http.Request, req createProjectReq) {

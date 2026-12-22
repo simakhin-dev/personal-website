@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"slices"
 
+	"github.com/simakhin-dev/personal-website/internal/config"
 	"github.com/simakhin-dev/personal-website/internal/db/generated"
 	"github.com/simakhin-dev/personal-website/internal/handlers"
 	"github.com/simakhin-dev/personal-website/internal/middleware"
@@ -11,7 +12,7 @@ import (
 	"github.com/simakhin-dev/personal-website/internal/service"
 )
 
-func setupRoutes(queries *generated.Queries) http.Handler {
+func setupRoutes(queries *generated.Queries, adminCfg config.AdminConfig) http.Handler {
 	mux := http.NewServeMux()
 
 	mainHandler := handlers.NewMainHandler()
@@ -20,12 +21,12 @@ func setupRoutes(queries *generated.Queries) http.Handler {
 	projectRepo := repository.NewProjectRepository(queries)
 	projectService := service.NewProjectService(projectRepo)
 	projectHandler := handlers.NewProjectHandler(projectService)
-	projectHandler.RegisterRoutes(mux)
+	projectHandler.RegisterRoutes(mux, adminCfg)
 
 	projectImageRepo := repository.NewProjectImagesRepository(queries)
 	projectImageService := service.NewProjectImageService(projectImageRepo)
 	projectImageHandler := handlers.NewProjectImageHandler(projectImageService)
-	projectImageHandler.RegisterRoutes(mux)
+	projectImageHandler.RegisterRoutes(mux, adminCfg)
 
 	return join(
 		mux,

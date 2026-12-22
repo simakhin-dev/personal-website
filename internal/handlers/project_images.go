@@ -3,6 +3,8 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/simakhin-dev/personal-website/internal/config"
+	"github.com/simakhin-dev/personal-website/internal/middleware"
 	"github.com/simakhin-dev/personal-website/internal/service"
 	"github.com/simakhin-dev/personal-website/pkg/httpx"
 	"github.com/simakhin-dev/personal-website/pkg/response"
@@ -22,14 +24,17 @@ func NewProjectImageHandler(projectImageService *service.ProjectImageService) *P
 	return &ProjectImageHandler{service: projectImageService}
 }
 
-func (h *ProjectImageHandler) RegisterRoutes(mux *http.ServeMux) {
+func (h *ProjectImageHandler) RegisterRoutes(mux *http.ServeMux, adminCfg config.AdminConfig) {
 	mux.Handle(
 		"POST /projects/{projectID}/images",
-		httpx.JSONBody[createProjectImageRequest](h.create),
+		middleware.Auth(httpx.JSONBody[createProjectImageRequest](h.create), adminCfg),
 	)
 	mux.HandleFunc("GET /projects/{projectID}/images", h.getAll)
 	mux.HandleFunc("GET /projects/{projectID}/images/{imageID}", h.getByID)
-	mux.HandleFunc("DELETE /projects/{projectID}/images/{imageID}", h.deleteByID)
+	mux.Handle(
+		"DELETE /projects/{projectID}/images/{imageID}",
+		middleware.Auth(http.HandlerFunc(h.deleteByID), adminCfg),
+	)
 }
 
 func (h *ProjectImageHandler) create(w http.ResponseWriter, r *http.Request, req createProjectImageRequest) {

@@ -20,6 +20,7 @@ const (
 type Config struct {
 	Env      EnvMode
 	HTTP     HTTPConfig
+	Admin    AdminConfig
 	Postgres PostgresConfig
 }
 
@@ -30,6 +31,11 @@ func (cfg *Config) IsDevelopment() bool {
 type HTTPConfig struct {
 	Port            string
 	ShutdownTimeout time.Duration
+}
+
+type AdminConfig struct {
+	Username string
+	Password string
 }
 
 type PostgresConfig struct {
@@ -67,6 +73,10 @@ func Load() (*Config, error) {
 		HTTP: HTTPConfig{
 			Port: getEnv("HTTP_PORT", "8080"),
 		},
+		Admin: AdminConfig{
+			Username: getEnv("ADMIN_USERNAME", "admin"),
+			Password: getEnv("ADMIN_PASSWORD", ""),
+		},
 		Postgres: PostgresConfig{
 			Host:     getEnv("POSTGRES_HOST", "localhost"),
 			Port:     getEnv("POSTGRES_PORT", "5432"),
@@ -85,6 +95,10 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("invalid HTTP_SHUTDOWN_TIMEOUT: %w", err)
 	}
 	cfg.HTTP.ShutdownTimeout = d
+
+	if cfg.Admin.Password == "" {
+		return nil, fmt.Errorf("missing ADMIN_PASSWORD")
+	}
 
 	if cfg.Postgres.Password == "" {
 		return nil, fmt.Errorf("missing POSTGRES_PASSWORD or config is incorrect")

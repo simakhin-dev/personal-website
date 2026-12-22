@@ -21,7 +21,7 @@ func New(cfg *config.Config, queries *generated.Queries) *Server {
 		cfg: cfg,
 		server: &http.Server{
 			Addr:         ":" + cfg.HTTP.Port,
-			Handler:      setupRoutes(queries),
+			Handler:      setupRoutes(queries, cfg.Admin),
 			ReadTimeout:  10 * time.Second,
 			WriteTimeout: 10 * time.Second,
 			IdleTimeout:  60 * time.Second,
