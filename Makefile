@@ -7,9 +7,21 @@ BACKEND_BIN = ./bin/api
 MIGRATIONS_DIR = ./migrations
 DATABASE_URL = postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=${POSTGRES_SSLMODE}
 
-dev: backend-dev
-build: backend-build
-run: backend-run
+FRONTEND = bun --cwd ./frontend
+
+dev:
+	@trap 'kill 0' INT TERM; \
+	$(MAKE) backend-dev & \
+	$(MAKE) frontend-dev & \
+	wait
+
+build: backend-build frontend-build
+
+run: build
+	@trap 'kill 0' INT TERM; \
+	$(MAKE) backend-run & \
+	$(MAKE) frontend-start & \
+	wait
 
 # backend
 backend-dev:
@@ -29,6 +41,25 @@ tidy:
 
 fmt:
 	go fmt ./...
+
+# frontend
+frontend-dev:
+	$(FRONTEND) dev
+
+frontend-build:
+	$(FRONTEND) build
+
+frontend-start:
+	$(FRONTEND) start
+
+frontend-lint:
+	$(FRONTEND) lint
+
+frontend-format:
+	$(FRONTEND) format
+
+frontend-typecheck:
+	$(FRONTEND) typecheck
 
 # docker
 up:
